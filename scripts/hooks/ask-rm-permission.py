@@ -41,21 +41,19 @@ try:
 except (json.JSONDecodeError, UnicodeDecodeError):
     sys.exit(0)
 
-tool_name = str(payload.get("tool_name", "")).lower()
+tool_name = str(payload.get("tool_name", payload.get("toolName", ""))).lower()
+tool_input = payload.get("tool_input", payload.get("toolArgs", {}))
 if tool_name in {"rm", "rmdir", "unlink"} or any(
-    contains_rm(command) for command in command_strings(payload.get("tool_input", {}))
+    contains_rm(command) for command in command_strings(tool_input)
 ):
     print(
         json.dumps(
             {
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "ask",
-                    "permissionDecisionReason": (
-                        "This tool call may run rm, rmdir, or unlink. "
-                        "Approve it only if the deletion is intended."
-                    ),
-                }
+                "permissionDecision": "ask",
+                "permissionDecisionReason": (
+                    "This tool call may run rm, rmdir, or unlink. "
+                    "Approve it only if the deletion is intended."
+                ),
             }
         )
     )
